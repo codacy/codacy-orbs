@@ -19,12 +19,6 @@ parameters:
     description: "The prefix of cache to be used"
     type: string
     default: sbt-cache-032020
-  cache_fallback_branch:
-    description: >
-      When set, restore only caches from the current branch or from this branch (e.g. master).
-      When empty, fall back to the most recent cache of any branch.
-    type: string
-    default: ""
   aws_profile:
     description: "The AWS profile to be used"
     type: string
@@ -155,7 +149,6 @@ steps:
       steps_before_sbt: << parameters.steps_before_sbt >>
       cmd: << parameters.cmd >>
       cache_prefix: << parameters.cache_prefix >>
-      cache_fallback_branch: << parameters.cache_fallback_branch >>
       store_test_results: << parameters.store_test_results >>
       no_output_timeout: << parameters.no_output_timeout >>
       use_sbt_native_client: << parameters.use_sbt_native_client >>
