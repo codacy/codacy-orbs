@@ -26,6 +26,12 @@ parameters:
     description: "The prefix of cache to be used"
     type: string
     default: sbt-cache-032020
+  cache_fallback_branch:
+    description: >
+      When set, restore only caches from the current branch or from this branch (e.g. master).
+      When empty, fall back to the most recent cache of any branch.
+    type: string
+    default: ""
   store_test_results:
     description: "Whether to upload test results to CircleCI"
     type: boolean
@@ -45,12 +51,24 @@ parameters:
 
 steps:
 
-  - restore_cache:
-      keys:
-        - << parameters.cache_prefix >>-{{ .Branch }}-{{ checksum "build.sbt" }}-{{ .Environment.CIRCLE_SHA1 }}
-        - << parameters.cache_prefix >>-{{ .Branch }}-{{ checksum "build.sbt" }}
-        - << parameters.cache_prefix >>-{{ .Branch }}
-        - << parameters.cache_prefix >>
+  - when:
+      condition: << parameters.cache_fallback_branch >>
+      steps:
+        - restore_cache:
+            keys:
+              - << parameters.cache_prefix >>-{{ .Branch }}-{{ checksum "build.sbt" }}-{{ .Environment.CIRCLE_SHA1 }}
+              - << parameters.cache_prefix >>-{{ .Branch }}-{{ checksum "build.sbt" }}
+              - << parameters.cache_prefix >>-<< parameters.cache_fallback_branch >>-{{ checksum "build.sbt" }}
+              - << parameters.cache_prefix >>-<< parameters.cache_fallback_branch >>-
+  - unless:
+      condition: << parameters.cache_fallback_branch >>
+      steps:
+        - restore_cache:
+            keys:
+              - << parameters.cache_prefix >>-{{ .Branch }}-{{ checksum "build.sbt" }}-{{ .Environment.CIRCLE_SHA1 }}
+              - << parameters.cache_prefix >>-{{ .Branch }}-{{ checksum "build.sbt" }}
+              - << parameters.cache_prefix >>-{{ .Branch }}
+              - << parameters.cache_prefix >>
 
   - run:
       name: Unpacking Caches
