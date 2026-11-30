@@ -147,6 +147,7 @@ steps:
             command: |
               set +eo pipefail
               find $HOME/.sbt -name "*.lock" | xargs rm | true
+              rm -rf $HOME/.sbt/1.0/server
               find $HOME/.ivy2 -name "ivydata-*.properties" | xargs rm | true
               # delete all jars inside target directories
               find . -type f -name *.jar ! -name *-assembly.jar -exec rm {} \;
@@ -157,5 +158,5 @@ steps:
             key: << parameters.cache_prefix >>-{{ .Branch }}-{{ checksum "build.sbt" }}-{{ .Environment.CIRCLE_SHA1 }}
             paths:
               - "~/.cache"
-              - "~/.sbt/1.0/zinc"
+              - "~/.sbt"
               - "~/targets.zip"
