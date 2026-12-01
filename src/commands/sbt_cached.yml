@@ -159,4 +159,5 @@ steps:
               - "~/.cache"
               - "~/.sbt/boot"
               - "~/.sbt/1.0/zinc"
+              - "~/.config/sbt/2/zinc"
               - "~/targets.zip"
