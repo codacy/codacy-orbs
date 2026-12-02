@@ -157,4 +157,7 @@ steps:
             key: << parameters.cache_prefix >>-{{ .Branch }}-{{ checksum "build.sbt" }}-{{ .Environment.CIRCLE_SHA1 }}
             paths:
               - "~/.cache"
+              - "~/.sbt/boot"
+              - "~/.sbt/1.0/zinc"
+              - "~/.config/sbt/2/zinc"
               - "~/targets.zip"
