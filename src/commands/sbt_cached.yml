@@ -47,10 +47,13 @@ steps:
 
   - restore_cache:
       keys:
-        - << parameters.cache_prefix >>-{{ .Branch }}-{{ checksum "build.sbt" }}-{{ .Environment.CIRCLE_SHA1 }}
-        - << parameters.cache_prefix >>-{{ .Branch }}-{{ checksum "build.sbt" }}
-        - << parameters.cache_prefix >>-{{ .Branch }}
-        - << parameters.cache_prefix >>
+        - << parameters.cache_prefix >>-{{ .Branch }}..{{ checksum "build.sbt" }}-{{ .Environment.CIRCLE_SHA1 }}
+        - << parameters.cache_prefix >>-{{ .Branch }}..{{ checksum "build.sbt" }}
+        - << parameters.cache_prefix >>-master..{{ checksum "build.sbt" }}
+        - << parameters.cache_prefix >>-main..{{ checksum "build.sbt" }}
+        - << parameters.cache_prefix >>-{{ .Branch }}..
+        - << parameters.cache_prefix >>-master..
+        - << parameters.cache_prefix >>-main..
 
   - run:
       name: Unpacking Caches
@@ -154,7 +157,7 @@ steps:
               find . -name target -type d -prune -print | zip -r -q -1 -@ ~/targets.zip
 
         - save_cache:
-            key: << parameters.cache_prefix >>-{{ .Branch }}-{{ checksum "build.sbt" }}-{{ .Environment.CIRCLE_SHA1 }}
+            key: << parameters.cache_prefix >>-{{ .Branch }}..{{ checksum "build.sbt" }}-{{ .Environment.CIRCLE_SHA1 }}
             paths:
               - "~/.cache"
               - "~/.sbt/boot"
