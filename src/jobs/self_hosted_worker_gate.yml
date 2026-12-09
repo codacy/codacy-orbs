@@ -1,0 +1,38 @@
+description: >
+  Run the codacy-worker image this pipeline built as the worker of a fresh codacy-self-hosted install on this machine (k3s), analysing
+  fixtures through a fake GitHub and comparing the issues, lines of code and enabled tools (e2e/worker-pr.sh in
+  codacy/codacy-self-hosted). Needs the codacy-self-hosted context (GHCR_USER, GHCR_TOKEN) and a workspace whose targets.tar.gz holds
+  the image saved with docker save (publish_local_docker with persist_to_workspace).
+
+machine:
+  image: ubuntu-2404:current
+resource_class: xlarge
+
+parameters:
+  image_tar:
+    description: "Path of the docker save tarball inside targets.tar.gz"
+    type: string
+    default: "target/docker-image.tar"
+  self_hosted_ref:
+    description: "codacy-self-hosted branch or tag to test with; gate-stable only moves once its own gates pass"
+    type: string
+    default: "gate-stable"
+
+steps:
+  - attach_workspace:
+      at: ~/workdir
+  - run:
+      name: Check out codacy-self-hosted at << parameters.self_hosted_ref >>
+      command: |
+        git clone -q --depth 1 --branch "<< parameters.self_hosted_ref >>" \
+          "https://${GHCR_USER}:${GHCR_TOKEN}@github.com/codacy/codacy-self-hosted.git" ~/self-hosted
+  - run:
+      name: Install codacy-self-hosted, analyse the fixtures with this worker image
+      no_output_timeout: 30m
+      command: |
+        cd ~/workdir && tar -xzf targets.tar.gz "./<< parameters.image_tar >>"
+        ~/self-hosted/e2e/worker-pr.sh ~/workdir/<< parameters.image_tar >>
+  - store_test_results:
+      path: ~/self-hosted/e2e/suite/target/test-reports
+  - store_artifacts:
+      path: ~/self-hosted/e2e/.state
